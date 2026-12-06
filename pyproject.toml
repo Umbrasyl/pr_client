@@ -1,0 +1,36 @@
+[project]
+name = "prime-radiant"
+version = "0.1.0"
+description = "Prime Radiant research client: market data from our API as polars DataFrames, plus charts."
+readme = "README.md"
+authors = [
+    { name = "Umbrasyl", email = "104720897+Umbrasyl@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anywidget>=0.11.0",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
+    "polars>=2.2.0",
+]
+
+[project.optional-dependencies]
+notebook = [
+    "marimo>=0.26.1",
+    "plotly>=7.2.0",
+]
+research = [
+    "arch>=9.0.0",
+    "scikit-learn>=1.9.1",
+    "skfolio>=1.15.10",
+    "statsmodels>=0.15.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
