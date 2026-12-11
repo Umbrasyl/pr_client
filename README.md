@@ -1,7 +1,12 @@
 # prime_radiant: research client
 
-Market data from the Prime Radiant API as polars DataFrames, and candlestick charts that
-work in marimo, Jupyter and VS Code.
+Market data and the journal from the Prime Radiant API as polars DataFrames, for
+code-based research (and, later, the Phase 4 backtester).
+
+> **For charts, the journal, stats and plans, use the web app** at `/app` on the backend
+> (`https://<mac>.<tailnet>.ts.net/app/`; see `backend/web/README.md`). Since 11 Dec 2026
+> it is the main frontend. The marimo notebooks and the Lightweight Charts widget in this
+> repo are **shelved**: kept and working, but no longer developed.
 
 > **Licence:** vendor data is for personal use by the two researchers only. Keep raw bars
 > in your own workbench: don't share notebooks with data in them, and don't export bars
@@ -25,18 +30,14 @@ work in marimo, Jupyter and VS Code.
    ```
 
    (`PR_API_URL` / `PR_API_KEY` environment variables also work.)
-3. Install everything for the workbench:
+3. Install:
 
    ```bash
-   uv sync --extra notebook --extra research
+   uv sync --extra research                    # the package + analysis libraries
+   uv sync --extra notebook --extra research   # also marimo, for the shelved notebooks
    ```
 
 ## Use
-
-```bash
-uv run marimo edit notebooks/starter.py    # the starter notebook
-uv run marimo edit notebooks/journal.py    # the trading journal
-```
 
 ```python
 import prime_radiant as pr
@@ -46,7 +47,6 @@ pr.symbols()                                     # the universe, incl. delisted 
 df = pr.bars("AAPL", "2020", "2024", freq="5min")   # split-adjusted, New York time
 pr.bars(["SPY", "TLT"], 2016, adjust="all")      # daily total return, long format
 pr.corporate_actions("GE")                       # splits, spinoffs, dividends
-pr.chart(df, "AAPL", overlays={"SMA 20": df["close"].rolling_mean(20)})
 ```
 
 | Argument | Values |
@@ -57,11 +57,9 @@ pr.chart(df, "AAPL", overlays={"SMA 20": df["close"].rolling_mean(20)})
 | `session` | `regular` (09:30–16:00, closing auction in the last bar), `extended` (04:00–20:00) |
 | `tz` | intraday `ts` time zone; default `America/New_York`, `None` = UTC |
 
-In marimo, wrap charts as `mo.ui.anywidget(pr.chart(df))`. In Jupyter, just display them.
-
 ### Journal
 
-Write the play down before the trade; record fills as they happen; review afterwards.
+The same journal as the web app, from code (handy for analysis and bulk work):
 
 ```python
 p = pr.new_play("AAPL", "long", "Reclaimed the 50-day; buy the retest.",
@@ -87,6 +85,16 @@ changes a play or its fills. `pr.delete_play` removes a play that never had fill
 uv run pytest     # unit tests; API tests run too when the backend is reachable
 ```
 
-The chart is `src/prime_radiant/chart.py` + `static/chart.js` on TradingView Lightweight
-Charts v5.3.0 (vendored, Apache 2.0; see `static/NOTICE.md`). The TradingView attribution
-logo must stay visible.
+## Shelved: notebooks and the chart widget
+
+Still in the repo and working, not developed further (the web app replaced them):
+
+```bash
+uv run marimo edit notebooks/starter.py    # charts and return statistics
+uv run marimo edit notebooks/journal.py    # the journal as a notebook
+```
+
+`pr.chart(df, "AAPL", overlays={...})` draws candles in marimo (`mo.ui.anywidget(...)`),
+Jupyter and VS Code. It is `src/prime_radiant/chart.py` + `static/chart.js` on TradingView
+Lightweight Charts v5.3.0 (vendored, Apache 2.0; see `static/NOTICE.md`); the TradingView
+attribution logo must stay visible.
