@@ -35,6 +35,7 @@ work in marimo, Jupyter and VS Code.
 
 ```bash
 uv run marimo edit notebooks/starter.py    # the starter notebook
+uv run marimo edit notebooks/journal.py    # the trading journal
 ```
 
 ```python
@@ -57,6 +58,28 @@ pr.chart(df, "AAPL", overlays={"SMA 20": df["close"].rolling_mean(20)})
 | `tz` | intraday `ts` time zone; default `America/New_York`, `None` = UTC |
 
 In marimo, wrap charts as `mo.ui.anywidget(pr.chart(df))`. In Jupyter, just display them.
+
+### Journal
+
+Write the play down before the trade; record fills as they happen; review afterwards.
+
+```python
+p = pr.new_play("AAPL", "long", "Reclaimed the 50-day; buy the retest.",
+                entry=230, stop=224, target=245, size=50, setup="reclaim", conviction=3)
+pr.fill(p["id"], "buy", 50, 230.4)          # first fill: the play is open, its plan frozen
+pr.note(p["id"], "Raised stop to 228 after the gap up.")
+pr.fill(p["id"], "sell", 50, 241.0)         # flat again: closed, with P&L and R
+pr.review(p["id"], "Took profit early; fine.", followed_plan=True, grade=4)
+
+pr.plays(status="closed")                    # one row per play, summary as columns
+pr.journal_stats(pr.plays(), by="setup")     # win rate, average R, P&L per setup
+pr.play(p["id"])                             # everything, incl. the market snapshot
+pr.plan("week", "Max 2 new trades; no earnings plays.")
+pr.watchlist("swing", ["AAPL", "MSFT", "NVDA"])
+```
+
+Prices in the journal are as traded (raw). Both of us see every play; only the author
+changes a play or its fills. `pr.delete_play` removes a play that never had fills.
 
 ## Develop
 

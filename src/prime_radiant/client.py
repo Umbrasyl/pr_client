@@ -11,6 +11,7 @@ import httpx
 import polars as pl
 
 from . import config
+from .journal import JournalMixin
 
 Freq = Literal["1min", "5min", "15min", "30min", "1h", "1d"]
 Adjust = Literal["none", "splits", "all"]
@@ -38,7 +39,7 @@ def _date(d: DateLike | None) -> str | None:
     return str(d)
 
 
-class Client:
+class Client(JournalMixin):
     """One connection to the API. Most people use the module-level functions instead
     (``pr.bars(...)``), which share a default client built from the config."""
 
@@ -59,10 +60,10 @@ class Client:
     def __repr__(self) -> str:
         return f"Client({self.settings!r})"
 
-    def _get(self, path: str, params: dict) -> httpx.Response:
-        params = {k: v for k, v in params.items() if v is not None}
+    def _request(self, method: str, path: str, params: dict | None = None, json: dict | None = None) -> httpx.Response:
+        params = {k: v for k, v in (params or {}).items() if v is not None}
         try:
-            r = self._http.get(path, params=params)
+            r = self._http.request(method, path, params=params, json=json)
         except httpx.ConnectError as e:
             raise PrimeRadiantError(0, "unreachable", f"cannot reach {self.settings.url}: is the backend running?") from e
         if r.is_success:
@@ -72,6 +73,9 @@ class Client:
             raise PrimeRadiantError(r.status_code, err.get("code", "?"), err.get("message", r.text))
         except (ValueError, KeyError):
             raise PrimeRadiantError(r.status_code, "http_error", r.text[:300]) from None
+
+    def _get(self, path: str, params: dict) -> httpx.Response:
+        return self._request("GET", path, params=params)
 
     # -- metadata --------------------------------------------------------------------
 
